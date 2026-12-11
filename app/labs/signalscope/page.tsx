@@ -52,7 +52,7 @@ export default function SignalScope() {
     const line = points.map((point, index) => (index === 0 ? "M" : "L") + " " + point.x + " " + point.y).join(" ");
     return { line, area: line + " L 662 202 L 42 202 Z" };
   }, [series]);
-  function valueFor(key: MetricKey) { return metrics[key].format(totals[key] * multiplier); }
+  function valueFor(key: MetricKey) { const factor = key === "conversion" ? (segment === "Web" ? 1.08 : segment === "Mobile" ? .91 : 1) : multiplier; return metrics[key].format(totals[key] * factor); }
   function exportCsv() {
     const rows = [["Metric","Value","Range","Segment"], ...Object.entries(metrics).map(([key,item]) => [item.label,valueFor(key as MetricKey),range,segment]), [], ["Channel","Share","Users"], ...channels.map(item => [item.name,item.share + "%",item.users])];
     const csv = rows.map(row => row.map(cell => { const value = String(cell ?? ""); return /[",\n]/.test(value) ? '"' + value.replace(/"/g,'""') + '"' : value; }).join(",")).join("\n");
