@@ -40,6 +40,20 @@ export default function PulseGridPage() {
     setIncidentOpen(true);
   }
 
+  function addSampleEvent() {
+    if (paused) return;
+    const samples = [
+      { service: "Identity API", message: "Health check completed successfully", severity: "info" as const },
+      { service: "Billing Engine", message: "Scheduled verification passed", severity: "info" as const },
+      { service: "Edge Gateway", message: "Traffic routing policy refreshed", severity: "info" as const },
+    ];
+    const sample = samples[Math.floor(Math.random() * samples.length)];
+    setEvents((current) => [
+      { id: Date.now(), ...sample, time: "just now" },
+      ...current,
+    ].slice(0, 8));
+  }
+
   function resolveIncident() {
     setServices(initialServices);
     setEvents((current) => [{ id: Date.now(), service: "Edge Gateway", message: "Simulated incident resolved. Service metrics returned to baseline.", time: "just now", severity: "info" as const }, ...current].slice(0, 8));
@@ -77,7 +91,7 @@ export default function PulseGridPage() {
             <article className={styles.panel} id="regions"><div className={styles.panelHeader}><div><h2>Regional latency</h2><p>Median response time by region</p></div><button className={styles.moreButton}>···</button></div><div className={styles.regionList}><div><span className={styles.regionFlag}>🇺🇸</span><span className={styles.regionName}>US East <small>Virginia</small></span><strong>42 <small>ms</small></strong><i className={styles.latencyTrack}><b style={{width:"28%"}}/></i></div><div><span className={styles.regionFlag}>🇺🇸</span><span className={styles.regionName}>US West <small>California</small></span><strong>86 <small>ms</small></strong><i className={styles.latencyTrack}><b style={{width:"54%"}}/></i></div><div><span className={styles.regionFlag}>🇮🇪</span><span className={styles.regionName}>EU West <small>Dublin</small></span><strong>124 <small>ms</small></strong><i className={styles.latencyTrack}><b className={styles.latencyWarn} style={{width:"78%"}}/></i></div><div><span className={styles.regionFlag}>🇸🇬</span><span className={styles.regionName}>AP Southeast <small>Singapore</small></span><strong>98 <small>ms</small></strong><i className={styles.latencyTrack}><b style={{width:"62%"}}/></i></div></div><div className={styles.regionFoot}>All regions operational <span>↗ View regions</span></div></article>
           </div>
           <div className={styles.lowerGrid}>
-            <article className={styles.panel} id="services"><div className={styles.panelHeader}><div><h2>Service health</h2><p>Health checks from your connected services</p></div><button className={styles.textButton}>View all ↗</button></div><div className={styles.serviceTable}><div className={styles.tableHead}><span>SERVICE</span><span>STATUS</span><span>UPTIME</span><span>LATENCY</span></div>{services.map(service=><div className={styles.tableRow} key={service.name}><div className={styles.serviceName}><span className={styles.serviceGlyph}>{service.name.slice(0,1)}</span><span>{service.name}<small>{service.region}</small></span></div><span className={service.state==="Operational"?styles.statusGood:styles.statusWarn}><i/>{service.state}</span><strong>{service.uptime}</strong><strong>{service.latency} ms</strong></div>)}</div></article>
+            <article className={styles.panel} id="services"><div className={styles.panelHeader}><div><h2>Service health</h2><p>Health checks from your connected services</p></div><button className={styles.textButton} onClick={addSampleEvent} disabled={paused}>＋ Add sample event</button></div><div className={styles.serviceTable}><div className={styles.tableHead}><span>SERVICE</span><span>STATUS</span><span>UPTIME</span><span>LATENCY</span></div>{services.map(service=><div className={styles.tableRow} key={service.name}><div className={styles.serviceName}><span className={styles.serviceGlyph}>{service.name.slice(0,1)}</span><span>{service.name}<small>{service.region}</small></span></div><span className={service.state==="Operational"?styles.statusGood:styles.statusWarn}><i/>{service.state}</span><strong>{service.uptime}</strong><strong>{service.latency} ms</strong></div>)}</div></article>
             <article className={styles.panel} id="events"><div className={styles.panelHeader}><div><h2>Event stream</h2><p>Recent system activity</p></div><select className={styles.filterSelect} value={filter} onChange={e=>setFilter(e.target.value)}><option>All events</option><option>Info</option><option>Warning</option><option>Critical</option></select></div><div className={styles.eventList}>{visibleEvents.map(event=><div className={styles.event} key={event.id}><i className={event.severity==="critical"?styles.eventCritical:event.severity==="warning"?styles.eventWarning:styles.eventInfo}/><div><strong>{event.service}</strong><p>{event.message}</p><small>{event.time}</small></div></div>)}{visibleEvents.length===0&&<p className={styles.emptyState}>No events in this category.</p>}</div><div className={styles.eventFoot}>{paused?"Feed paused":"Listening for new events"} <span className={paused?styles.pausedDot:styles.pulseDot}/></div></article>
           </div>
           <footer className={styles.footer}><span>◈ PULSEGRID <b>·</b> A CODESICARIO ENGINEERING DEMO</span><span>All metrics are simulated for demonstration purposes.</span><a href="/">← Back to CodeSicario</a></footer>
