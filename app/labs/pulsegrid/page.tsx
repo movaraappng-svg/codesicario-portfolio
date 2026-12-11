@@ -36,13 +36,13 @@ export default function PulseGridPage() {
 
   function simulateIncident() {
     setServices((current) => current.map((service) => service.name === "Edge Gateway" ? { ...service, state: "Degraded", latency: 318, errors: 4.8 } : service));
-    setEvents((current) => [{ id: Date.now(), service: "Edge Gateway", message: "Simulated latency spike detected. Automatic failover is being evaluated.", time: "just now", severity: "critical" }, ...current].slice(0, 8));
+    setEvents((current) => [{ id: Date.now(), service: "Edge Gateway", message: "Simulated latency spike detected. Automatic failover is being evaluated.", time: "just now", severity: "critical" as const }, ...current].slice(0, 8));
     setIncidentOpen(true);
   }
 
   function resolveIncident() {
     setServices(initialServices);
-    setEvents((current) => [{ id: Date.now(), service: "Edge Gateway", message: "Simulated incident resolved. Service metrics returned to baseline.", time: "just now", severity: "info" }, ...current].slice(0, 8));
+    setEvents((current) => [{ id: Date.now(), service: "Edge Gateway", message: "Simulated incident resolved. Service metrics returned to baseline.", time: "just now", severity: "info" as const }, ...current].slice(0, 8));
     setIncidentOpen(false);
   }
 
